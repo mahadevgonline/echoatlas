@@ -1,0 +1,5 @@
+{% extends 'atlas/base.html' %}{% block title %}{{ c.title }}{% endblock %}{% block sun %}0.9{% endblock %}
+{% block content %}<div class="container py-4" style="max-width:700px"><div class="glass p-4"><h1 class="h2">{{ c.title }}</h1>
+{% if locked %}<p>This capsule is sealed until <strong>{{ c.unlock_date|date:"j F Y" }}</strong>. Nothing inside can be read before then.</p>
+{% else %}<p style="white-space:pre-line">{{ c.message }}</p>{% if c.photo %}<img class="img-fluid rounded-4" src="{{ c.photo.url }}" alt="Capsule photograph">{% endif %}{% endif %}
+<a href="{% url 'dashboard' %}">Back to dashboard</a></div></div>{% endblock %}

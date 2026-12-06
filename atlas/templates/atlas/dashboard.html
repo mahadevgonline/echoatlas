@@ -1,0 +1,13 @@
+{% extends 'atlas/base.html' %}{% block title %}Dashboard{% endblock %}{% block sun %}scroll{% endblock %}
+{% block content %}<div class="container py-4"><h1 class="mb-3">Your atlas</h1>
+<div class="row g-3 mb-4">
+<div class="col-6 col-md-3"><div class="glass p-3"><div class="display h2 mb-0">{{ total }}</div>memories saved</div></div>
+<div class="col-6 col-md-3"><div class="glass p-3"><div class="display h2 mb-0">{{ places }}</div>places explored</div></div>
+<div class="col-6 col-md-3"><div class="glass p-3"><div class="display h2 mb-0">{{ saved|length }}</div>saved places</div></div>
+<div class="col-6 col-md-3"><div class="glass p-3"><div class="display h2 mb-0">{{ locked }}</div>locked capsules</div></div></div>
+<div class="row g-4"><div class="col-lg-8"><h2 class="h4">Timeline</h2><div class="timeline" style="min-height:70vh">
+{% for m in mine %}<div class="mb-3"><a href="{% url 'detail' m.pk %}" class="text-decoration-none"><div class="glass p-3"><small>{{ m.memory_date|date:"j M Y" }} · {{ m.place.name }}</small><h3 class="h5 mb-0">{{ m.title }}</h3></div></a></div>
+{% empty %}<div class="glass p-4"><div class="trail-stage" style="min-height:120px" data-photos="[]"></div><p>Nothing here yet.</p><a class="btn btn-sun" href="{% url 'create' %}">Add your first memory</a></div>{% endfor %}</div></div>
+<div class="col-lg-4"><h2 class="h4">Time capsules</h2>{% for c in capsules %}<a href="{% url 'capsule' c.pk %}" class="text-decoration-none"><div class="glass p-3 mb-2"><strong>{{ c.title }}</strong><br><small>{% if c.locked %}Locked until {{ c.unlock_date|date:"j M Y" }}{% else %}Unlocked, open it{% endif %}</small></div></a>{% empty %}<p class="glass tint">No capsules yet.</p>{% endfor %}
+<a class="btn btn-glass mb-4" href="{% url 'capsule_new' %}">New time capsule</a>
+<h2 class="h4">Saved places</h2>{% for s in saved %}<a href="{% url 'detail' s.memory.pk %}" class="d-block glass tint mb-2 text-decoration-none">{{ s.memory.place.name }}</a>{% empty %}<p class="glass tint">Save places from any memory page.</p>{% endfor %}</div></div></div>{% endblock %}

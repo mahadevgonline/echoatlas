@@ -1,0 +1,3 @@
+<div class="ba glass" style="padding:0"><img src="{{ m.now_photo.url }}" alt="{{ m.title }} today"><img class="top" src="{{ m.then_photo.url }}" alt="{{ m.title }} in the past">
+<div class="handle"></div><span class="tag" style="left:10px">Then{% if m.then_date %} · {{ m.then_date.year }}{% endif %}</span><span class="tag" style="right:10px">Now{% if m.now_date %} · {{ m.now_date.year }}{% endif %}</span>
+<input type="range" min="0" max="100" value="50" aria-label="Compare then and now"></div>

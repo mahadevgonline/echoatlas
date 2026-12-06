@@ -1,0 +1,3 @@
+<a href="{% url 'detail' m.pk %}" class="text-decoration-none"><article class="mem-card glass">
+{% if m.cover %}<img src="{{ m.cover }}" alt="" loading="lazy">{% else %}<div class="ph"></div>{% endif %}
+<div class="body"><span class="chip">{{ m.category }}</span><h3 class="h5 mt-2">{{ m.title }}</h3><p class="mb-1 small">{{ m.place.name }} · {{ m.memory_date|date:"M Y" }}</p><p class="small mb-0">{{ m.story|truncatechars:100 }}</p></div></article></a>

@@ -1,0 +1,13 @@
+{% extends 'atlas/base.html' %}{% block title %}{{ m.title }}{% endblock %}{% block sun %}0.35{% endblock %}
+{% block content %}<div class="container py-4"><div class="row g-4"><div class="col-lg-7">
+{% if m.then_photo and m.now_photo %}{% include 'atlas/_ba.html' %}<div class="mb-3"></div>{% endif %}
+{% for im in m.media.all %}<img class="img-fluid rounded-4 mb-3 w-100" src="{{ im.image.url }}" alt="{{ m.title }}" loading="lazy">{% endfor %}</div>
+<div class="col-lg-5"><div class="glass p-4"><span class="chip">{{ m.category }}</span> <span class="chip">{{ m.get_privacy_display }}</span>
+<h1 class="h2 mt-2">{{ m.title }}</h1><p class="small">{{ m.place.name }} · {{ m.memory_date|date:"j F Y" }} · shared by {{ m.owner.username }}</p>
+<p style="white-space:pre-line">{{ m.story }}</p>
+{% if m.audio %}<audio controls src="{{ m.audio.url }}" class="w-100 mb-3"></audio>{% endif %}
+<div class="d-flex gap-2 flex-wrap">{% if user.is_authenticated %}<form method="post" action="{% url 'save' m.pk %}">{% csrf_token %}<button class="btn btn-glass">{% if saved %}Remove from saved{% else %}Save place{% endif %}</button></form>
+{% if m.owner == user %}<form method="post" action="{% url 'delete' m.pk %}" onsubmit="return confirm('Delete this memory permanently?')">{% csrf_token %}<button class="btn btn-glass">Delete</button></form>{% endif %}{% endif %}
+<a class="btn btn-glass" href="{% url 'create' %}?lat={{ m.place.latitude }}&lng={{ m.place.longitude }}">Add a memory at this place</a></div>
+{% if user.is_authenticated and m.privacy == 'public' and m.owner != user %}<form method="post" action="{% url 'report' m.pk %}" class="mt-3">{% csrf_token %}<label for="reason">Report this memory</label><div class="d-flex gap-2"><input id="reason" name="reason" class="form-control" maxlength="300" placeholder="What is wrong?"><button class="btn btn-glass">Report</button></div></form>{% endif %}</div>
+{% if same_place %}<h2 class="h5 mt-4">More at {{ m.place.name }}</h2>{% for m in same_place %}<div class="mb-2">{% include 'atlas/_card.html' %}</div>{% endfor %}{% endif %}</div></div></div>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'atlas/base.html' %}{% block title %}Community{% endblock %}{% block sun %}0.95{% endblock %}
+{% block content %}<div class="container py-4"><div class="trail-stage" style="min-height:240px" data-photos="[]"><div class="glass p-4 trail-copy"><h1>Community stories</h1><p class="mb-0">Public memories shared by people about the places they know.</p></div></div>
+<form class="glass p-3 my-3 row g-2" method="get"><div class="col-md"><input class="form-control" name="q" value="{{ params.q }}" placeholder="Search by place or keyword" aria-label="Search"></div>
+<div class="col-md"><select class="form-select" name="category" aria-label="Category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}" {% if params.category == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+<div class="col-md"><input class="form-control" type="date" name="from" value="{{ params.from }}" aria-label="From"></div><div class="col-md"><input class="form-control" type="date" name="to" value="{{ params.to }}" aria-label="To"></div><div class="col-auto"><button class="btn btn-sun">Filter</button></div></form>
+<div class="row g-3">{% for m in page %}<div class="col-md-4">{% include 'atlas/_card.html' %}</div>{% empty %}<p class="glass tint">No stories match. Try fewer filters.</p>{% endfor %}</div>
+{% include 'atlas/_pager.html' with qs='' %}</div>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'atlas/base.html' %}{% block title %}Add a page{% endblock %}
+{% block content %}<div class="container py-4" style="max-width:640px"><div class="glass p-4"><h1 class="h2">Add a page to your sketchbook</h1>
+<p>Upload an image (a spread works best, about 1760 × 1240). Then attach memories to it.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{% for f in form %}<div class="mb-3"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-sun">Add page</button></form></div></div>
+<script>document.querySelectorAll('input:not([type=file])').forEach(e=>e.classList.add('form-control'));document.querySelectorAll('input[type=file]').forEach(e=>e.classList.add('form-control'))</script>{% endblock %}

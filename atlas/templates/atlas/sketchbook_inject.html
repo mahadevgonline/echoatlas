@@ -1,0 +1,66 @@
+<style>
+#echoMem{margin-top:2px;border:1px solid var(--hairline);border-radius:999px;padding:8px 18px;font-family:var(--font);font-size:14px;letter-spacing:.06em;
+  color:var(--ink);background:rgba(250,246,238,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;transition:background .2s}
+#echoMem:hover{background:rgba(255,252,244,.95)}
+.sb-caption{cursor:pointer}
+#echoBar{position:fixed;left:14px;bottom:14px;z-index:400;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 28px)}
+#echoBar a{padding:7px 14px;border-radius:999px;border:1px solid var(--hairline);background:rgba(250,246,238,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  font-size:13px;letter-spacing:.06em;color:var(--ink)}
+#echoBar a:hover{background:#fffdf7}
+#echoPanel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:900;transform:translateX(105%);transition:transform .35s ease;
+  background:rgba(246,241,230,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-left:1px solid var(--hairline);box-shadow:-18px 0 50px rgba(58,44,26,.2);
+  display:flex;flex-direction:column;font-family:var(--font);color:var(--ink)}
+#echoPanel.open{transform:none}
+#echoPanel header{padding:22px 22px 12px;border-bottom:1px solid var(--hairline);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+#echoPanel h2{font-family:var(--display);font-weight:400;font-size:26px;margin:0}
+#echoPanel .sub{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 4px}
+#echoClose{border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:var(--ink-soft)}
+#echoList{overflow:auto;padding:14px 22px 26px;flex:1}
+.em{padding:16px 0;border-bottom:1px solid var(--hairline)}
+.em h3{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 2px}
+.em .meta{font-size:12px;color:var(--ink-faint);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.em p{margin:0 0 8px;font-weight:300;line-height:1.6;font-size:16px;white-space:pre-line}
+.em .ph{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.em .ph img{width:92px;height:72px;object-fit:cover;border-radius:6px}
+.em audio{width:100%;margin-bottom:6px}.em a{color:var(--earth);font-size:13px}
+.echoEmpty{color:var(--ink-soft);font-style:italic;padding:18px 0}
+#echoAdd{margin:0 22px 18px;text-align:center;padding:10px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:14px;letter-spacing:.06em}
+</style>
+<nav id="echoBar" aria-label="EchoAtlas">
+  <a id="echoAddLink" href="/memory/new/">+ Add memory</a><a href="/plates/new/">+ Add page</a><a href="/map/">Map</a><a href="/community/">Community</a>
+  {% if user.is_authenticated %}<a href="/dashboard/">Dashboard</a>{% else %}<a href="/accounts/login/?next=/">Log in</a>{% endif %}
+</nav>
+<aside id="echoPanel" role="dialog" aria-label="Memories on this plate" aria-hidden="true">
+  <header><div><p class="sub">Memories on this plate</p><h2 id="echoTitle"></h2></div><button id="echoClose" aria-label="Close">&times;</button></header>
+  <div id="echoList"></div><a id="echoAdd" href="/memory/new/">+ Add a memory to this plate</a>
+</aside>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), panel=$('echoPanel'), list=$('echoList'), cache={};
+const cur=()=>PAGES[(typeof turn!=='undefined'&&turn)?turn.to:idx];
+const btn=document.createElement('button');btn.id='echoMem';btn.type='button';btn.textContent='View memories on this page';
+document.getElementById('sbWrap').appendChild(btn);
+function url(slug){return window.__ECHO.api.replace('__',slug)}
+function load(slug){return cache[slug]||(cache[slug]=fetch(url(slug),{credentials:'same-origin'}).then(r=>r.ok?r.json():{memories:[]}).catch(()=>({memories:[]})))}
+function refresh(){const p=cur();$('echoAddLink').href='/memory/new/?plate='+encodeURIComponent(p.slug);
+  load(p.slug).then(d=>{if(cur()===p)btn.textContent=d.memories.length?'View memories on this page ('+d.memories.length+')':'No memories yet \u2014 add the first'})}
+const _m=window.marks;window.marks=function(){_m();refresh()};
+function node(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function open_(){const p=cur();$('echoTitle').textContent=p.title;$('echoAdd').href='/memory/new/?plate='+encodeURIComponent(p.slug);
+  list.textContent='';list.appendChild(node('p','echoEmpty','Loading\u2026'));panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+  delete cache[p.slug];
+  load(p.slug).then(d=>{list.textContent='';
+    if(!d.memories.length)list.appendChild(node('p','echoEmpty',window.__ECHO.authed?'Nothing saved on this page yet.':'No public memories yet. Log in to add yours.'));
+    d.memories.forEach(m=>{const e=node('article','em');e.appendChild(node('h3',0,m.title));
+      e.appendChild(node('div','meta',m.date+' \u00b7 '+m.category+' \u00b7 '+(m.mine?'you':m.by)+(m.private?' \u00b7 private':'')));
+      e.appendChild(node('p',0,m.story));
+      if(m.photos.length){const ph=node('div','ph');m.photos.forEach(u=>{const i=document.createElement('img');i.src=u;i.alt='';i.loading='lazy';ph.appendChild(i)});e.appendChild(ph)}
+      if(m.audio){const a=document.createElement('audio');a.controls=true;a.src=m.audio;e.appendChild(a)}
+      const l=node('a',0,'Open memory');l.href=m.url;e.appendChild(l);list.appendChild(e)});
+    refresh()})}
+function close_(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true')}
+btn.addEventListener('click',open_);$('echoClose').addEventListener('click',close_);
+document.getElementById('sbCaptions').addEventListener('click',open_);
+addEventListener('keydown',e=>{if(e.key==='Escape')close_()});
+refresh();
+})();
+</script>

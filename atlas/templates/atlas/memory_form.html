@@ -1,0 +1,13 @@
+{% extends 'atlas/base.html' %}{% block title %}New memory{% endblock %}{% block sun %}0.12{% endblock %}
+{% block content %}<div class="container py-4" style="max-width:820px"><div class="glass p-4">
+<h1 class="h2 mb-3">Add a memory</h1>
+<form id="geo" class="d-flex gap-2 mb-2"><input class="form-control" name="q" placeholder="Search for the place" aria-label="Search for the place"><button class="btn btn-glass">Find</button></form>
+<div id="pickmap" class="mb-1"></div><p class="small">Click the map to set the exact spot. <span id="coords"></span></p>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+{% for f in form %}{% if f.is_hidden %}{{ f }}{{ f.errors }}{% else %}
+ {% if f.name == 'then_photo' %}<hr><h2 class="h5">Then &amp; Now (optional)</h2><p class="small">Add both photographs to show a before-and-after slider.</p>{% endif %}
+ <div class="mb-3"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.name == 'audio' %}<div class="mt-2"><button type="button" id="rec" class="btn btn-glass rec-btn">Record with microphone</button> <audio id="rec-prev" controls hidden class="d-block mt-2"></audio></div>{% endif %}
+ {% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endif %}{% endfor %}
+<button class="btn btn-sun">Save memory</button></form></div></div>
+<script>document.querySelectorAll('#id_title,#id_place_name,#id_memory_date,#id_category,#id_privacy,#id_story,#id_photos,#id_audio,#id_then_photo,#id_now_photo,#id_then_date,#id_now_date').forEach(e=>{e.classList.add(e.tagName==='SELECT'?'form-select':'form-control')})</script>
+{% endblock %}

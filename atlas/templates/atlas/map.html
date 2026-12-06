@@ -1,0 +1,10 @@
+{% extends 'atlas/base.html' %}{% block title %}Map{% endblock %}{% block sun %}0.3{% endblock %}
+{% block content %}
+<div class="map-wrap"><div id="map" data-api="{% url 'memories_json' %}" data-create="{% url 'create' %}"></div></div>
+<div class="map-ui glass"><div class="row g-2 align-items-end">
+ <form id="place-search" class="col-md-4 d-flex gap-1"><input class="form-control" name="q" placeholder="Search a place" aria-label="Search a place"><button class="btn btn-sun">Go</button></form>
+ <form id="filters" class="col-md-8 row g-2"><div class="col"><input class="form-control" name="q" placeholder="Filter by keyword" aria-label="Keyword"></div>
+ <div class="col"><select class="form-select" name="category" aria-label="Category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+ <div class="col"><input class="form-control" type="date" name="from" aria-label="From date"></div><div class="col"><input class="form-control" type="date" name="to" aria-label="To date"></div></form>
+ <div class="col-12 small" id="count" aria-live="polite"></div></div></div>
+{% endblock %}

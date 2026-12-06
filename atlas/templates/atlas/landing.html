@@ -1,0 +1,24 @@
+{% extends 'atlas/base.html' %}{% block sun %}scroll{% endblock %}
+{% block content %}
+<section class="trail-stage" data-photos="{{ photos_json }}" id="trail">
+ <div class="container trail-copy"><div class="glass p-4 p-md-5" style="max-width:640px">
+  <h1 class="display-4">Every place remembers someone.</h1>
+  <p class="lead">Pin your photographs, voices and stories to the exact spot where they happened, and let others walk through them.</p>
+  <a class="btn btn-sun me-2" href="{% url 'map' %}">Explore the map</a><a class="btn btn-glass" href="{% url 'signup' %}">Start your atlas</a>
+  <div class="trail-collage mt-4">{% for p in photos|slice:":5" %}<img src="{{ p }}" alt="">{% endfor %}</div></div></div>
+</section>
+<section class="section"><div class="container"><h2 class="mb-4">A map you can walk through</h2>
+ <div class="glass p-2"><div id="preview" style="height:360px;border-radius:20px" data-places='{{ places.count }}'></div></div></div></section>
+<section class="section"><div class="container"><h2 class="mb-4">How it works</h2><div class="row g-3">
+ <div class="col-md-4"><div class="glass p-4 h-100"><h3 class="h5">Pick a place</h3><p class="mb-0">Click the map or search for the spot where it happened.</p></div></div>
+ <div class="col-md-4"><div class="glass p-4 h-100"><h3 class="h5">Add what you have</h3><p class="mb-0">Photographs, a written story, or your own voice recorded in the browser.</p></div></div>
+ <div class="col-md-4"><div class="glass p-4 h-100"><h3 class="h5">Choose who sees it</h3><p class="mb-0">Keep it private or share it with the community.</p></div></div></div></div></section>
+<section class="section"><div class="container"><h2 class="mb-4">Featured memories</h2><div class="row g-3">
+ {% for m in featured %}<div class="col-md-4">{% include 'atlas/_card.html' %}</div>{% empty %}<p class="glass tint">No public memories yet. Be the first to add one.</p>{% endfor %}</div></div></section>
+{% if then_now %}{% with m=then_now %}<section class="section"><div class="container"><div class="row align-items-center g-4"><div class="col-md-6"><h2>Then &amp; Now</h2><div class="glass tint"><p class="mb-1">{{ m.title }}, {{ m.place.name }}</p><a href="{% url 'thennow' %}">See more comparisons</a></div></div><div class="col-md-6">{% include 'atlas/_ba.html' %}</div></div></div></section>{% endwith %}{% endif %}
+<section class="section"><div class="container"><h2 class="mb-4">Community stories</h2><div class="glass p-4"><p>Browse public memories by place, category and date. Every story shows who shared it.</p><a class="btn btn-sun" href="{% url 'community' %}">Read community stories</a></div></div></section>
+{% endblock %}
+{% block scripts %}<script>
+const pv=L.map('preview',{scrollWheelZoom:false}).setView([8.5241,76.9366],10);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors'}).addTo(pv);
+fetch('{% url "memories_json" %}').then(r=>r.json()).then(d=>d.memories.forEach(m=>L.marker([m.lat,m.lng]).addTo(pv).bindPopup('<strong>'+m.title.replace(/</g,'&lt;')+'</strong><br><a href="/memory/'+m.id+'/">Open</a>')));
+</script>{% endblock %}

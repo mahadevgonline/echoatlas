@@ -1,0 +1,4 @@
+{% extends 'atlas/base.html' %}{% block title %}New time capsule{% endblock %}{% block sun %}0.12{% endblock %}
+{% block content %}<div class="container py-4" style="max-width:700px"><div class="glass p-4"><h1 class="h2">Seal a time capsule</h1><p>Its contents stay hidden, even from you, until the unlock date.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{% for f in form %}<div class="mb-3"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-sun">Seal capsule</button></form></div></div>
+<script>document.querySelectorAll('input:not([type=file]),textarea').forEach(e=>e.classList.add('form-control'))</script>{% endblock %}

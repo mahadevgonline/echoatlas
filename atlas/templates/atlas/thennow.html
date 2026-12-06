@@ -1,0 +1,4 @@
+{% extends 'atlas/base.html' %}{% block title %}Then &amp; Now{% endblock %}{% block sun %}0.72{% endblock %}
+{% block content %}<div class="container py-4"><div class="glass p-4 mb-4"><h1>Then &amp; Now</h1><p class="mb-0">Drag the slider to see how a place has changed.</p></div>
+<div class="row g-4">{% for m in page %}<div class="col-md-6">{% include 'atlas/_ba.html' %}<div class="glass tint mt-2"><a href="{% url 'detail' m.pk %}">{{ m.title }}</a> · {{ m.place.name }}</div></div>{% empty %}<p class="glass tint">No comparisons yet. Add both photographs when you create a memory.</p>{% endfor %}</div>
+{% include 'atlas/_pager.html' with qs='' %}</div>{% endblock %}

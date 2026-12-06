@@ -1,0 +1,4 @@
+{% extends 'atlas/base.html' %}{% block title %}Join{% endblock %}
+{% block content %}<div class="container py-5" style="max-width:480px"><div class="glass p-4"><h1 class="h3">Start your atlas</h1>
+<form method="post">{% csrf_token %}{% for f in form %}<div class="mb-3"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-sun">Create account</button></form></div></div>
+<script>document.querySelectorAll('input').forEach(e=>{if(e.type!=='hidden')e.classList.add('form-control')})</script>{% endblock %}
